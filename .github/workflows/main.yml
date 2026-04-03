@@ -27,3 +27,16 @@ jobs:
           context: .
           push: true
           tags: ajay12332/my-app:latest
+
+      # 4. SSH into EC2 and Pull the Latest Image
+      - name: SSH and Pull Image
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            docker pull ajay12332/my-app:latest
+            docker stop my-app || true
+            docker rm my-app || true
+            docker run -d --name my-app -p 80:5000 ajay12332/my-app:latest
